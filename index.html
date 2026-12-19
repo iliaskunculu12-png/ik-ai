@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -5,67 +6,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IK ai – Spielewelt</title>
 <style>
-body{background:#101820;color:white;font-family:Arial;text-align:center;padding:15px}
-h1{color:#00ff88}
-canvas{background:#222;border:3px solid #00ff88;max-width:100%}
-button{font-size:23px;padding:12px;margin:5px;border-radius:10px}
+body {
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 15px;
+}
+h1 { color: #00ff88; }
+canvas {
+  background: #222;
+  border: 3px solid #00ff88;
+  max-width: 100%;
+}
+button {
+  font-size: 23px;
+  padding: 12px;
+  margin: 5px;
+  border-radius: 10px;
+}
+iframe {
+  width: 100%;
+  height: 650px;
+  border: 0;
+  border-radius: 12px;
+  background: white;
+}
 </style>
 </head>
 <body>
+
 <h1>IK ai 🎮</h1>
 <p>Willkommen in meiner Spielewelt!</p>
-<h2>Snake</h2>
+
+<h2>🐍 Snake</h2>
 <canvas id="game" width="300" height="300"></canvas>
 <p id="score">Punkte: 0</p>
+
 <button onclick="change('up')">⬆️</button><br>
 <button onclick="change('left')">⬅️</button>
 <button onclick="change('down')">⬇️</button>
 <button onclick="change('right')">➡️</button>
 <button onclick="location.reload()">🔄 Neustart</button>
+
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-let snake=[{x:140,y:140}],food={x:200,y:140};
-let dx=10,dy=0,score=0,over=false;
-function change(d){
-if(d==='up'&&dy===0){dx=0;dy=-10}
-if(d==='down'&&dy===0){dx=0;dy=10}
-if(d==='left'&&dx===0){dx=-10;dy=0}
-if(d==='right'&&dx===0){dx=10;dy=0}
+const c = document.getElementById('game');
+const ctx = c.getContext('2d');
+
+let snake = [{x:140,y:140}];
+let food = {x:200,y:140};
+let dx = 10, dy = 0;
+let score = 0;
+let over = false;
+
+function change(d) {
+  if (d === 'up' && dy === 0) { dx = 0; dy = -10; }
+  if (d === 'down' && dy === 0) { dx = 0; dy = 10; }
+  if (d === 'left' && dx === 0) { dx = -10; dy = 0; }
+  if (d === 'right' && dx === 0) { dx = 10; dy = 0; }
 }
-function draw(){
-if(over)return;
-ctx.clearRect(0,0,300,300);
-let h={x:snake[0].x+dx,y:snake[0].y+dy};
-if(h.x<0||h.x>=300||h.y<0||h.y>=300||snake.some(s=>s.x===h.x&&s.y===h.y)){
-over=true;ctx.fillStyle='white';ctx.font='20px Arial';ctx.fillText('Game Over!',90,150);return;
+
+function draw() {
+  if (over) return;
+
+  ctx.clearRect(0, 0, 300, 300);
+
+  const head = {
+    x: snake[0].x + dx,
+    y: snake[0].y + dy
+  };
+
+  if (
+    head.x < 0 || head.x >= 300 ||
+    head.y < 0 || head.y >= 300 ||
+    snake.some(s => s.x === head.x && s.y === head.y)
+  ) {
+    over = true;
+    ctx.fillStyle = 'white';
+    ctx.font = '20px Arial';
+    ctx.fillText('Game Over!', 90, 150);
+    return;
+  }
+
+  snake.unshift(head);
+
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    document.getElementById('score').textContent =
+      'Punkte: ' + score;
+
+    food = {
+      x: Math.floor(Math.random() * 30) * 10,
+      y: Math.floor(Math.random() * 30) * 10
+    };
+  } else {
+    snake.pop();
+  }
+
+  ctx.fillStyle = 'lime';
+  snake.forEach(s => ctx.fillRect(s.x, s.y, 9, 9));
+
+  ctx.fillStyle = 'red';
+  ctx.fillRect(food.x, food.y, 9, 9);
 }
-snake.unshift(h);
-if(h.x===food.x&&h.y===food.y){
-score++;document.getElementById('score').textContent='Punkte: '+score;
-food={x:Math.floor(Math.random()*30)*10,y:Math.floor(Math.random()*30)*10};
-}else snake.pop();
-ctx.fillStyle='lime';snake.forEach(s=>ctx.fillRect(s.x,s.y,9,9));
-ctx.fillStyle='red';ctx.fillRect(food.x,food.y,9,9);
-}
-document.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();change(e.key.slice(5).toLowerCase())}});
-setInterval(draw,130);
+
+document.addEventListener('keydown', e => {
+  if (e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    change(e.key.slice(5).toLowerCase());
+  }
+});
+
+setInterval(draw, 130);
 </script>
+
 <hr>
+
 <h2>🤖 IK ai – Mein KI-Assistent</h2>
+<p>Frag IK ai, was sie programmieren soll!</p>
 
-<textarea id="frage" placeholder="Was soll IK ai programmieren?"
-style="width:90%;height:90px;font-size:16px;"></textarea>
+<iframe
+  src="https://8ee76e6fe0c182001b.gradio.live"
+  title="IK ai Chat"
+  allow="clipboard-read; clipboard-write">
+</iframe>
 
-<br>
-<button onclick="fragen()">IK ai fragen</button>
-
-<pre id="antwort" style="white-space:pre-wrap;text-align:left;"></pre>
-
-<script>
-function fragen(){
-document.getElementById("antwort").textContent =
-"Ich bin IK ai! Mein Sprachmodell wird noch verbunden. Bald kann ich dir Spiele programmieren.";
-}
-</script>
 </body>
 </html>
