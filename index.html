@@ -50,5 +50,22 @@ ctx.fillStyle='red';ctx.fillRect(food.x,food.y,9,9);
 document.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();change(e.key.slice(5).toLowerCase())}});
 setInterval(draw,130);
 </script>
+<hr>
+<h2>🤖 IK ai – Mein KI-Assistent</h2>
+
+<textarea id="frage" placeholder="Was soll IK ai programmieren?"
+style="width:90%;height:90px;font-size:16px;"></textarea>
+
+<br>
+<button onclick="fragen()">IK ai fragen</button>
+
+<pre id="antwort" style="white-space:pre-wrap;text-align:left;"></pre>
+
+<script>
+function fragen(){
+document.getElementById("antwort").textContent =
+"Ich bin IK ai! Mein Sprachmodell wird noch verbunden. Bald kann ich dir Spiele programmieren.";
+}
+</script>
 </body>
 </html>
